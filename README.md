@@ -1,5 +1,32 @@
 # Chapter 7: Camera Tuning - AI-driven ISP Tuning Automation
 
+## Quick Start
+
+```bash
+# Activate the shared virtual environment
+source ../virtual_env/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the quick-start demo (processes test images through the ISP pipeline)
+python3 quick_start_demo.py
+
+# Run unit tests
+python3 -m pytest tests/ -v
+```
+
+Other demos you can try:
+```bash
+# Full adaptive ISP demo
+python3 adaptive_isp_demo.py --input test_data/876.png --output results
+
+# ISP pipeline comparison tool
+python3 isp_comparison_tool.py
+```
+
+---
+
 ## Case Background: Why Do We Need Automated Tuning?
 
 Traditional camera ISP tuning is a complex and subjective process where engineers need to manually adjust hundreds or even thousands of parameters to ensure cameras can capture "beautiful" photos under different lighting and scenarios. This process is time-consuming and labor-intensive, and tuning results are often only suitable for specific scenarios, making it difficult to adapt to the ever-changing real world.
