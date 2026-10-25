@@ -22,7 +22,7 @@ The core idea of AdaptiveISP is to transform the ISP tuning problem into a reinf
 
 Based on the AdaptiveISP open source codebase, we have built a complete demonstration system with the following core components:
 
-### 1. Main demonstration script (`chapter7_adaptive_isp_demo.py`)
+### 1. Main demonstration script (`adaptive_isp_demo.py`)
 
 This is the core of the entire demonstration system, providing complete AI-driven ISP tuning functionality:
 
@@ -37,10 +37,10 @@ This is the core of the entire demonstration system, providing complete AI-drive
 **Usage：**
 ```bash
 # Single image processing
-python chapter7_adaptive_isp_demo.py --input image.jpg --output results
+python adaptive_isp_demo.py --input image.jpg --output results
 
 # Batch processing
-python chapter7_adaptive_isp_demo.py --input image_folder/ --batch --output batch_results
+python adaptive_isp_demo.py --input image_folder/ --batch --output batch_results
 ```
 
 ### 2. ISP pipeline demonstration (`isp_pipeline_demo.py`)
@@ -304,7 +304,7 @@ pip install tkinter  # 通常系统自带
 
 1. **Run main demo:**
 ```bash
-python chapter7_adaptive_isp_demo.py --input test_image.jpg
+python adaptive_isp_demo.py --input test_image.jpg
 ```
 
 2. **Experience ISP pipeline:**

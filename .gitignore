@@ -1,4 +1,44 @@
 venv/
+virtual_env/
+.venv/
 .DS_Store
 results/
 quick_start_results/
+batch_results/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+
+# Pytest
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints
+*.pth
+*.pt
+*.pth.tar
+
+# Images (generated outputs)
+*.png
+!isp_pipeline_demo.png

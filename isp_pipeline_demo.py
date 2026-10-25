@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ISP流水LineDemonstrationEnvironment
+ISP Pipeline Demonstration Environment
 
-这个模块Provide了一个Simplified的、可编程的ISP流水LineEnvironment，
-用于Demonstration和教学目的。它模拟了真实相机ISP的CoreFeature，
-包括Denoising、Sharpening、White Balance、色调Map等模块。
+This module provides a simplified, programmable ISP pipeline environment
+for demonstration and educational purposes. It simulates the core features of real camera ISP,
+including denoising, sharpening, white balance, tone mapping and other modules.
 
-每个模块都被Design成一个独立的Function，接收Image和可调Parameter，
-并OutputHandle后的Image。这种模块化Design使得ISP流水Line
-可以灵活Combine和Debug。
+Each module is designed as an independent function that receives images and adjustable parameters,
+and outputs processed images. This modular design allows the ISP pipeline
+to be flexibly combined and debugged.
 
-作者：基于AdaptiveISP论文Implementation
+Author: Based on AdaptiveISP paper implementation
 """
 
 import cv2
@@ -22,7 +22,7 @@ import time
 
 
 class ISPModule:
-    """ISP模块基Class"""
+    """ISP module base class"""
     
     def __init__(self, name: str, parameters: Dict[str, Any]):
         self.name = name
@@ -36,7 +36,7 @@ class ISPModule:
         return self._apply_filter(image)
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
-        """子ClassNeedImplementation的具Volume滤波逻辑"""
+        """Subclass needs to implement specific filtering logic"""
         raise NotImplementedError
     
     def get_parameter_info(self) -> Dict[str, Any]:
@@ -49,35 +49,37 @@ class ISPModule:
 
 
 class ExposureModule(ISPModule):
-    """ExposureAdjustment模块"""
+    """Exposure adjustment module"""
     
     def __init__(self, exposure_value: float = 0.0):
         super().__init__("ExposureAdjustment", {'exposure': exposure_value})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         exposure = self.parameters['exposure']
-        # ExposureAdjustment：乘以2的exposure次方
+        # Exposure adjustment: multiply by 2 to the power of exposure
         adjusted = image * (2 ** exposure)
         return np.clip(adjusted, 0.0, 1.0)
 
 
 class GammaModule(ISPModule):
-    """Gamma Correction模块"""
+    """Gamma correction module"""
     
     def __init__(self, gamma: float = 1.0):
         super().__init__("Gamma Correction", {'gamma': gamma})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         gamma = self.parameters['gamma']
-        # Gamma Correction：幂Function变换
+        # Gamma correction: power function transformation
         corrected = np.power(np.clip(image, 0.001, 1.0), gamma)
         return np.clip(corrected, 0.0, 1.0)
 
 
 class WhiteBalanceModule(ISPModule):
-    """White Balance模块"""
+    """White balance module"""
     
-    def __init__(self, rgb_gains: List[float] = [1.0, 1.0, 1.0]):
+    def __init__(self, rgb_gains: List[float] = None):
+        if rgb_gains is None:
+            rgb_gains = [1.0, 1.0, 1.0]
         super().__init__("White Balance", {'rgb_gains': rgb_gains})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
@@ -87,7 +89,7 @@ class WhiteBalanceModule(ISPModule):
 
 
 class DenoiseModule(ISPModule):
-    """Denoising模块"""
+    """Denoising module"""
     
     def __init__(self, strength: float = 0.5):
         super().__init__("Denoising", {'strength': strength})
@@ -97,11 +99,11 @@ class DenoiseModule(ISPModule):
         if strength <= 0:
             return image
         
-        # Transform为uint8进RowDenoising
+        # Convert to uint8 for denoising
         img_uint8 = (image * 255).astype(np.uint8)
         
-        # Use双边滤波Denoising
-        d = int(9 * strength)  # 滤波直径
+        # Use bilateral filtering for denoising
+        d = int(9 * strength)  # Filter diameter
         sigma_color = 75 * strength
         sigma_space = 75 * strength
         
@@ -111,7 +113,7 @@ class DenoiseModule(ISPModule):
 
 
 class SharpenModule(ISPModule):
-    """Sharpening模块"""
+    """Sharpening module"""
     
     def __init__(self, strength: float = 0.5):
         super().__init__("Sharpening", {'strength': strength})
@@ -121,7 +123,7 @@ class SharpenModule(ISPModule):
         if strength <= 0:
             return image
         
-        # CreateSharpening核
+        # Create sharpening kernel
         kernel = np.array([[-1, -1, -1],
                           [-1,  9, -1],
                           [-1, -1, -1]]) * strength + (1 - strength) * np.eye(3)
@@ -132,20 +134,20 @@ class SharpenModule(ISPModule):
 
 
 class ContrastModule(ISPModule):
-    """Comparison度Adjustment模块"""
+    """Contrast adjustment module"""
     
     def __init__(self, contrast: float = 0.0):
-        super().__init__("Comparison度Adjustment", {'contrast': contrast})
+        super().__init__("Contrast adjustment", {'contrast': contrast})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         contrast = self.parameters['contrast']
-        # Comparison度Adjustment：Line性变换
+        # Contrast adjustment：Line性变换
         adjusted = image * (1 + contrast)
         return np.clip(adjusted, 0.0, 1.0)
 
 
 class SaturationModule(ISPModule):
-    """SaturationAdjustment模块"""
+    """Saturation adjustment module"""
     
     def __init__(self, saturation: float = 1.0):
         super().__init__("SaturationAdjustment", {'saturation': saturation})
@@ -153,7 +155,7 @@ class SaturationModule(ISPModule):
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         saturation = self.parameters['saturation']
         
-        # Transform到HSVSpace
+        # Convert to HSV space
         hsv = cv2.cvtColor((image * 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
         hsv = hsv.astype(np.float32)
         
@@ -161,18 +163,18 @@ class SaturationModule(ISPModule):
         hsv[:, :, 1] *= saturation
         hsv[:, :, 1] = np.clip(hsv[:, :, 1], 0, 255)
         
-        # Transform回RGB
+        # Convert back to RGB
         rgb = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
         return rgb.astype(np.float32) / 255.0
 
 
 class ToneMappingModule(ISPModule):
-    """色调Map模块"""
+    """Tone mapping module"""
     
     def __init__(self, tone_curve: List[float] = None):
         if tone_curve is None:
-            tone_curve = [0.0, 0.25, 0.5, 0.75, 1.0]  # DefaultLine性曲Line
-        super().__init__("色调Map", {'tone_curve': tone_curve})
+            tone_curve = [0.0, 0.25, 0.5, 0.75, 1.0]  # Default linear curve
+        super().__init__("Tone mapping", {'tone_curve': tone_curve})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         curve = self.parameters['tone_curve']
@@ -181,54 +183,54 @@ class ToneMappingModule(ISPModule):
         x = np.linspace(0, 1, len(curve))
         y = np.array(curve)
         
-        # 插ValueCreateComplete的FindTable
+        # Interpolate values to create complete lookup table
         lut = np.interp(np.linspace(0, 1, 256), x, y)
         
-        # Application色调Map
+        # ApplicationTone mapping
         mapped = lut[(image * 255).astype(np.uint8)]
         return mapped.astype(np.float32) / 255.0
 
 
 class ColorCorrectionModule(ISPModule):
-    """颜色校正模块"""
+    """Color correction module"""
     
     def __init__(self, ccm_matrix: np.ndarray = None):
         if ccm_matrix is None:
-            ccm_matrix = np.eye(3)  # Default单位矩阵（无校正）
-        super().__init__("颜色校正", {'ccm_matrix': ccm_matrix})
+            ccm_matrix = np.eye(3)  # Default identity matrix (no correction)
+        super().__init__("Color correction", {'ccm_matrix': ccm_matrix})
     
     def _apply_filter(self, image: np.ndarray) -> np.ndarray:
         ccm = self.parameters['ccm_matrix']
         
-        # Application颜色校正矩阵
+        # ApplicationColor correction矩阵
         corrected = np.dot(image.reshape(-1, 3), ccm.T).reshape(image.shape)
         return np.clip(corrected, 0.0, 1.0)
 
 
 class ISPPipeline:
-    """ISP流水LineClass"""
+    """ISP pipeline class"""
     
     def __init__(self):
         self.modules: List[ISPModule] = []
         self.processing_times: Dict[str, float] = {}
     
     def add_module(self, module: ISPModule) -> None:
-        """AddISP模块"""
+        """Add ISP module"""
         self.modules.append(module)
     
     def remove_module(self, module_name: str) -> None:
-        """移除ISP模块"""
+        """Remove ISP module"""
         self.modules = [m for m in self.modules if m.name != module_name]
     
     def enable_module(self, module_name: str) -> None:
-        """启用模块"""
+        """Enable module"""
         for module in self.modules:
             if module.name == module_name:
                 module.enabled = True
                 break
     
     def disable_module(self, module_name: str) -> None:
-        """禁用模块"""
+        """Disable module"""
         for module in self.modules:
             if module.name == module_name:
                 module.enabled = False
@@ -252,7 +254,7 @@ class ISPPipeline:
         return result
     
     def get_pipeline_info(self) -> Dict[str, Any]:
-        """Get流水LineInformation"""
+        """Get pipeline information"""
         return {
             'modules': [m.get_parameter_info() for m in self.modules],
             'processing_times': self.processing_times,
@@ -261,7 +263,7 @@ class ISPPipeline:
         }
     
     def visualize_pipeline(self, save_path: str = None) -> None:
-        """Visualization流水Line"""
+        """Visualize pipeline"""
         fig, ax = plt.subplots(figsize=(12, 6))
         
         y_pos = 0
@@ -273,16 +275,16 @@ class ISPPipeline:
             if not module.enabled:
                 color = 'lightgray'
             
-            # 绘制模块框
+            # Draw module box
             rect = plt.Rectangle((0, y_pos), 10, 1, facecolor=color, 
                                edgecolor='black', linewidth=1)
             ax.add_patch(rect)
             
-            # Add模块名称
+            # Add module name
             ax.text(5, y_pos + 0.5, module.name, ha='center', va='center', 
                    fontsize=10, weight='bold')
             
-            # Add箭头
+            # Add arrow
             if i < len(self.modules) - 1:
                 ax.arrow(5, y_pos, 0, -1.2, head_width=0.3, head_length=0.1, 
                         fc='black', ec='black')
@@ -293,7 +295,7 @@ class ISPPipeline:
         ax.set_ylim(y_pos - 1, 1)
         ax.set_aspect('equal')
         ax.axis('off')
-        ax.set_title('ISP流水LineStructure', fontsize=14, weight='bold')
+        ax.set_title('ISP pipeline structure', fontsize=14, weight='bold')
         
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
@@ -302,10 +304,10 @@ class ISPPipeline:
 
 
 def create_baseline_pipeline() -> ISPPipeline:
-    """CreateTraditionalISP流水Line（固定Parameter）"""
+    """Create traditional ISP pipeline (fixed parameters)"""
     pipeline = ISPPipeline()
     
-    # AddTraditionalISP模块，Use固定Parameter
+    # Add traditional ISP modules with fixed parameters
     pipeline.add_module(ExposureModule(exposure_value=0.0))
     pipeline.add_module(WhiteBalanceModule(rgb_gains=[1.0, 1.0, 1.0]))
     pipeline.add_module(GammaModule(gamma=2.2))
@@ -318,10 +320,10 @@ def create_baseline_pipeline() -> ISPPipeline:
 
 
 def create_adaptive_pipeline() -> ISPPipeline:
-    """CreateAdaptiveISP流水Line（可调Parameter）"""
+    """Create adaptive ISP pipeline (adjustable parameters)"""
     pipeline = ISPPipeline()
     
-    # AddAll可能的ISP模块，Parameter将在Run时动态Adjustment
+    # Add all possible ISP modules, parameters will be dynamically adjusted at runtime
     pipeline.add_module(ExposureModule(exposure_value=0.0))
     pipeline.add_module(GammaModule(gamma=1.0))
     pipeline.add_module(WhiteBalanceModule(rgb_gains=[1.0, 1.0, 1.0]))
@@ -336,16 +338,16 @@ def create_adaptive_pipeline() -> ISPPipeline:
 
 
 def demo_isp_pipeline():
-    """DemonstrationISP流水LineFeature"""
+    """Demonstrate ISP pipeline features"""
     print("=" * 60)
-    print("ISP流水LineDemonstration")
+    print("ISP pipeline demonstration")
     print("=" * 60)
     
-    # CreateTestImage
+    # Create test image
     test_image = create_test_image()
     
-    # CreateTraditionalISP流水Line
-    print("\n1. CreateTraditionalISP流水Line...")
+    # Create traditional ISP pipeline
+    print("\n1. Create traditional ISP pipeline...")
     baseline_pipeline = create_baseline_pipeline()
     baseline_pipeline.visualize_pipeline()
     
@@ -353,24 +355,24 @@ def demo_isp_pipeline():
     print("\n2. HandleTestImage...")
     baseline_result = baseline_pipeline.process_image(test_image)
     
-    # DisplayHandleTime和Information
+    # Display processing time and information
     pipeline_info = baseline_pipeline.get_pipeline_info()
-    print(f"\nTraditionalISP流水LineInformation:")
-    print(f"- 模块Number: {pipeline_info['total_modules']}")
-    print(f"- 启用模块: {pipeline_info['enabled_modules']}")
-    print(f"- HandleTime:")
+    print(f"\nTraditional ISP pipeline information:")
+    print(f"- Number of modules: {pipeline_info['total_modules']}")
+    print(f"- Enable module: {pipeline_info['enabled_modules']}")
+    print(f"- Processing time:")
     total_time = sum(pipeline_info['processing_times'].values())
     for module, time_taken in pipeline_info['processing_times'].items():
         print(f"  * {module}: {time_taken:.4f}s")
-    print(f"  * 总计: {total_time:.4f}s")
+    print(f"  * Total: {total_time:.4f}s")
     
-    # CreateAdaptiveISP流水Line
-    print("\n3. CreateAdaptiveISP流水Line...")
+    # Create adaptive ISP pipeline
+    print("\n3. Create adaptive ISP pipeline...")
     adaptive_pipeline = create_adaptive_pipeline()
     
-    # 动态AdjustmentParameter（模拟AI调优）
+    # Dynamically adjust parameters (simulate AI tuning)
     print("\n4. 动态AdjustmentParameter...")
-    adaptive_pipeline.modules[0].parameters['exposure'] = 0.3  # AddExposure
+    adaptive_pipeline.modules[0].parameters['exposure'] = 0.3  # Add exposure
     adaptive_pipeline.modules[1].parameters['gamma'] = 1.8    # Adjustmentgamma
     adaptive_pipeline.modules[4].parameters['strength'] = 0.6  # EnhancementDenoising
     adaptive_pipeline.modules[5].parameters['strength'] = 0.7  # EnhancementSharpening
@@ -384,7 +386,7 @@ def demo_isp_pipeline():
     
     plt.subplot(1, 3, 1)
     plt.imshow(test_image)
-    plt.title('原始Image')
+    plt.title('Original image')
     plt.axis('off')
     
     plt.subplot(1, 3, 2)
@@ -401,27 +403,27 @@ def demo_isp_pipeline():
     plt.savefig('isp_pipeline_demo.png', dpi=300, bbox_inches='tight')
     plt.show()
     
-    print("\nDemonstrationCompleted！")
-    print("这个Demonstration展示了ISP流水Line的模块化Design和Parameter调优Process。")
+    print("\nDemonstration completed!")
+    print("This demonstration shows the modular design of ISP pipeline and parameter tuning process.")
 
 
 def create_test_image() -> np.ndarray:
-    """CreateTestImage"""
-    # Create一个Contains各种特征的TestImage
+    """Create test image"""
+    # Create a test image containing various features
     height, width = 400, 400
     image = np.zeros((height, width, 3), dtype=np.float32)
     
-    # Add渐变背景
+    # Add gradient background
     for i in range(height):
         for j in range(width):
             image[i, j] = [i/height, j/width, (i+j)/(height+width)]
     
-    # Add一些几何形状
+    # Add some geometric shapes
     cv2.rectangle(image, (50, 50), (150, 150), (1, 0, 0), -1)
     cv2.circle(image, (300, 100), 50, (0, 1, 0), -1)
     cv2.ellipse(image, (200, 300), (80, 40), 45, 0, 360, (0, 0, 1), -1)
     
-    # Add一些Noise
+    # Add some noise
     noise = np.random.normal(0, 0.05, image.shape)
     image = np.clip(image + noise, 0, 1)
     
@@ -430,3 +432,4 @@ def create_test_image() -> np.ndarray:
 
 if __name__ == "__main__":
     demo_isp_pipeline()
+
