@@ -408,7 +408,7 @@ camera_tuning/
 ├── setup_environment.py          # EnvironmentSettingsScript
 ├── requirements.txt              # Dependency包List
 ├── activate_env.bat/.sh          # Environment激活Script
-└── README_Chapter7.md            # DetailedDocumentation
+└── README.md                     # DetailedDocumentation
 ```
 
 ## TechnologySupport

@@ -321,3 +321,4 @@ The script is designed to be easily extensible:
 4. **Documentation**: Improve user guides and examples
 
 This comprehensive approach ensures that you can generate reliable, reproducible quantitative results for the AdaptiveISP subchapter while understanding the underlying methodology and being able to customize it for your specific needs.
+

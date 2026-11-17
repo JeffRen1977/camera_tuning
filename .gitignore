@@ -42,3 +42,8 @@ htmlcov/
 # Images (generated outputs)
 *.png
 !isp_pipeline_demo.png
+
+# Third-party AdaptiveISP clone and generated outputs
+AdaptiveISP/
+test_quantitative_results/
+isp_pipeline_demo.png

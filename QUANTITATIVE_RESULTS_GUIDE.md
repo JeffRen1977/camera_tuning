@@ -357,3 +357,4 @@ If you encounter issues:
 5. Check file permissions in the output directory
 
 The script is designed to be robust and provide helpful error messages to guide you through any issues.
+
