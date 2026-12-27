@@ -1,4 +1,9 @@
-# Chapter 7: Camera Tuning - AI-driven ISP Tuning Automation
+> **Companion Code for [*Mobile Computational Photography: From Sensors to AI-Native Imaging*](https://www.amazon.com/Mobile-Computational-Photography-Jianfeng-Ren/dp/9819595215)** (Jianfeng Ren & Junwei Han, Springer, Jan 2027 · ISBN `978-981-95-9521-1` · **$64.99 on Amazon**)  
+> **Chapter 10 — Camera Tuning** · Browse all 10 modules, visual demos, and the full 26-chapter TOC in the [**Main Companion Repository**](https://github.com/JeffRen1977/mobile_computational_photograph).
+
+---
+
+# Chapter 10: Camera Tuning - AI-driven ISP Tuning Automation
 
 ## Quick Start
 
@@ -367,5 +372,5 @@ Through this detailed case analysis, readers will be able to:
 - Learn best practices for performance evaluation and optimization
 - Gain insights into future technological development trends
 
-This is exactly the core value that Chapter 7 wants to convey: technology must have both theoretical depth and practical value, enabling readers to truly understand and apply these cutting-edge technologies.
+This is exactly the core value that Chapter 10 wants to convey: technology must have both theoretical depth and practical value, enabling readers to truly understand and apply these cutting-edge technologies.
 
